@@ -64,6 +64,20 @@ button{touch-action:manipulation}button:disabled{cursor:default}:focus-visible{o
 <section id="name" class="sheet" hidden><header><div class="in"><h1>Join the league</h1><button class="home" data-go="title">Main menu</button></div></header><div class="in"><h2>What should we call you?</h2><input class="fld" id="who" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Your name"><h2>Play as</h2><div class="avs"></div><p>You and 15 other players share four tables for a 10-game season. You get a new partner every game, and the best record wins.</p><p class="note" style="text-align:left">Games go to 10 and use your house rules. Your name and record stay on this device.</p><div class="stack2"><button class="big go" id="bJoin">Start the season</button><button class="big" data-go="title">Not now</button></div></div></section>
 <section id="league" class="sheet" hidden><header><div class="in"><div><h1>Standings</h1><span id="lsub"></span></div><button class="home" data-go="title">Main menu</button></div></header><div class="in" id="lbody"></div></section>
 <section id="settings" class="sheet" hidden><header><div class="in"><h1>Settings</h1><button class="home" data-go="title">Main menu</button></div></header><div class="in" id="sbody"></div></section>
+<style id="howcss">
+#hbody h2{margin:26px 0 8px;font-size:22px}#hbody p{margin:0 0 14px}
+.htabs{display:grid;grid-template-columns:1fr 1fr 1.35fr;border:2px solid var(--i);border-radius:14px;overflow:hidden;margin-bottom:20px}.htabs button{min-height:48px;padding:4px;font-size:16px;font-weight:700;line-height:1.1}.htabs [aria-pressed=true]{background:var(--i);color:#fff}
+#hbody .hgoal{font-size:19px;font-weight:600;line-height:1.35}
+.hf{margin:0 0 18px;display:grid;gap:0}.hf div{display:flex;gap:14px;padding:10px 0;border-top:1px solid rgba(0,0,0,.14)}.hf div:last-child{border-bottom:1px solid rgba(0,0,0,.14)}.hf dt{flex:0 0 78px;font-weight:800}.hf dd{margin:0;flex:1}
+#hbody .hst{list-style:none;margin:0 0 14px;padding:0;counter-reset:s}#hbody .hst li{counter-increment:s;position:relative;padding:0 0 0 44px;margin:0 0 16px;min-height:32px}.hst li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--i);color:#fff;font-weight:800;text-align:center;line-height:32px;-webkit-text-size-adjust:100%;text-size-adjust:100%}.hst b,.htp b,.hr b{display:block;font-weight:800;font-size:18px;line-height:1.3}
+.hr{display:flex;gap:14px;align-items:center;padding:8px 0}.hr>div:last-child{flex:1}.hr>div:last-child span{display:block;font-size:16px}
+.hcs{display:flex;flex:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}.hcs figure{margin:0;text-align:center}.hr figure+figure{margin-left:-9px}.hr .hcs{min-width:46px}
+.tc.card{width:46px;height:64px;border:2px solid rgba(0,0,0,.25);border-radius:9px;font-size:20px}.tc.card span{font-size:20px}.tc small{font-size:10px!important}
+.htk{border:2px solid var(--i);border-radius:16px;padding:14px 12px 0;margin:6px 0 18px}.hcs.wide{justify-content:space-between;margin-bottom:10px}.wide figure{flex:1}.wide .tc{margin:auto}.wide figcaption{font-size:13px;line-height:1.2;margin-top:6px}.won .tc{border-color:var(--i);box-shadow:0 0 0 3px var(--t)}.won figcaption{font-weight:800}
+.hpt{width:100%;border-collapse:collapse;margin:0 0 14px}.hpt td{border-top:1px solid rgba(0,0,0,.14);padding:10px 0;text-align:left;font-size:16px}.hpt td:last-child{text-align:right;font-weight:800;padding-left:14px;max-width:150px}
+.htp{border-top:1px solid rgba(0,0,0,.14);padding:12px 0}.htp b{display:flex;justify-content:space-between;gap:12px;align-items:start}.htp i{font-style:normal;font-size:14px;font-weight:700;line-height:1.3;background:var(--i);color:#fff;border-radius:12px;padding:3px 10px;text-align:center;max-width:55%}.htp i.off{background:none;box-shadow:inset 0 0 0 2px var(--i);color:var(--i)}
+.hend{display:grid;gap:10px;margin-top:22px}#hbody>.big{margin-top:14px;width:100%}
+</style>
 <section id="how" class="sheet" hidden><header><div class="in"><h1>How to play</h1><button class="home" data-go="title">Main menu</button></div></header><div class="in" id="hbody"></div></section>
 <section id="me" class="sheet" hidden><header><div class="in"><h1>Play as</h1><button class="home" data-go="title">Main menu</button></div></header><div class="in"><h2>Who do you want to be?</h2><div class="avs"></div><button class="big go" id="bMeOk">Done</button></div></section>
 <section id="crew" class="sheet" hidden><header><div class="in"><h1>The players</h1><button class="home" data-go="title">Main menu</button></div></header><div class="in" id="cbody"></div></section>
@@ -510,15 +524,53 @@ $('rbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b
 $('reset').onclick=()=>{A.R={...STD};setTarget(10);drawRules();save()};
 function drawCrew(){$('cbody').innerHTML=`<div class="crew">${CAST.map((c,i)=>c?`<div>${face(i)}<b>${c.n}</b><span>${c.b}</span></div>`:'').join('')}</div><button class="big go" data-go="title">Done</button>`}
 function drawPicks(){for(const[id,k]of[['pt','table'],['pc','cards']])[...$(id).children].forEach((b,i)=>{b.setAttribute('aria-pressed',A[k]==i);b.onclick=()=>{A[k]=i;drawPicks();save()}})}
-const mini=c=>`<span class="card mini" style="${sty(c)}">${inner(c)}</span>`;
-function drawHow(){const R=A.R,row=(cs,t,d)=>`<div class="hw"><div class="mc">${cs.map(mini).join('')}</div><div><b>${t}</b><span>${d}</span></div></div>`;
-  $('hbody').innerHTML=`<h2>Take three of five tricks</h2><p>You and your partner sit across from each other. The deck is small, just the 9 up to the ace, and everyone gets five cards. First team to the target score wins.</p>
-  <h2>The jacks are the trick</h2>${row([9],'HighBower','The jack of trump is the best card. Say clubs are trump: this is it. Many players call it the right bower.')}${row([48],'LowBower','The other jack of that color is second best. It counts as a club now, not a spade. Also called the left bower.')}${row([12,11,10,8,7],'Then the rest','Ace, king, queen, 10 and 9 of trump. In the other suits the ace is high.')}${R.joker?row([JOKER],'The joker','Your house rules have it on. It beats even the HighBower.'):''}
-  <h2>A hand, step by step</h2><ol><li><b>One card is turned up.</b> Going around from the dealer’s left, pass or order it up. Ordering up makes that suit trump, and the dealer takes the card and throws one away.${R.canada?' Ordering up your own partner means you play alone.':''}</li><li><b>If all four pass, name another suit.</b> ${R.stick?'If it comes back to the dealer, the dealer must choose.':'If everyone passes again, the cards are dealt again.'}</li><li><b>The player left of the dealer leads.</b> Follow the suit led if you can. If you can’t, play anything.</li><li><b>Highest trump wins the trick,</b> or the highest card of the suit led if nobody trumped. The winner leads next.</li></ol>
-  ${R.hl?'<h2>Calling High or Low</h2><p>On your turn to call, in either round, you can say High or Low in place of a suit. There is no trump and no bowers, so the best card of the suit led always wins. <b>High:</b> ace is best, then king, down to the 9. <b>Low:</b> it flips, so the 9 is best and the ace is worst. If you call it in the first round, nobody picks up the turned card. You can go alone on it, and it scores the same as a suit.</p>':''}
-  <h2>Scoring</h2><table class="pts"><tbody><tr><td>Callers win 3 or 4 tricks</td><td>1</td></tr><tr><td>Callers win all 5</td><td>2</td></tr><tr><td>Win all 5 going alone</td><td>4</td></tr><tr><td>Callers win fewer than 3. That’s a euchre, and the other team scores</td><td>2</td></tr>${R.defend?'<tr><td>Beat a lone caller while defending alone</td><td>4</td></tr>':''}</tbody></table>
-  <h2>Going alone</h2><p>Got a monster hand? Tap Go alone when you call. Your partner sits out, and sweeping all five tricks is worth 4 points.</p>
-  <h2>Fair deals</h2><p>Every hand is a true random shuffle, and the computer players never look at your cards. After each hand, tap See all hands to check every card, hidden ones included.</p><button class="big go" data-go="back">Got it</button>`}
+//HOWTO  Same layout in every MTA Play game: Basics, Tips, House rules. Written for someone who has never played.
+const hcard=(c,o={})=>`<figure class="${o.w?'won':''}"><span class="card tc" style="${sty(c)}">${inner(c)}</span>${o.n?`<figcaption>${o.n}</figcaption>`:''}</figure>`;
+const hrow=(cs,t,d)=>`<div class="hr"><div class="hcs">${cs.map(c=>hcard(c)).join('')}</div><div><b>${t}</b><span>${d}</span></div></div>`;
+const htrick=(cs,win,d)=>`<div class="htk"><div class="hcs wide">${cs.map(([c,n],i)=>hcard(c,{n:i==win?n+' wins':n,w:i==win})).join('')}</div><p>${d}</p></div>`;
+const hfacts=f=>`<dl class="hf">${f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const hsteps=a=>`<ol class="hst">${a.filter(Boolean).map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+const hpts=a=>`<table class="hpt"><tbody>${a.filter(Boolean).map(([t,n])=>`<tr><td>${t}</td><td>${n}</td></tr>`).join('')}</tbody></table>`;
+const htips=a=>a.map(([t,d])=>`<div class="htp"><b>${t}</b><span>${d}</span></div>`).join('');
+const hrules=a=>a.map(([t,now,d])=>`<div class="htp"><b>${t}<i class="${now=='Off'?'off':''}">${now}</i></b><span>${d}</span></div>`).join('');
+const onoff=v=>v?'On':'Off';
+function drawHow(t='basics'){const h=howTo(A.R),T=[['basics','Basics'],['tips','Tips'],['rules','House rules']],i=T.findIndex(x=>x[0]==t);
+  $('hbody').innerHTML=`<div class="htabs">${T.map(([k,n])=>`<button data-ht="${k}" aria-pressed="${k==t}">${n}</button>`).join('')}</div>${t=='rules'?'<p>Every family plays a little differently. These are the rules you can change, and how yours are set now. New to the game? Leave them as they are.</p>'+hrules(h.rules)+'<button class="big" data-ht="change">Change house rules</button>':h[t]}
+  <div class="hend">${i<2?`<button class="big go" data-ht="${T[i+1][0]}">Next: ${T[i+1][1]}</button><button class="big" data-go="back">Got it, I’m ready</button>`:'<button class="big go" data-go="back">Got it, I’m ready</button>'}</div>`}
+$('hbody').addEventListener('click',e=>{const b=e.target.closest('[data-ht]');if(!b)return;if(b.dataset.ht=='change')return show('rules');drawHow(b.dataset.ht);$('how').scrollTop=0;scrollTo(0,0);$('hbody').querySelector(`.htabs [data-ht=${b.dataset.ht}]`).focus({preventScroll:true})});
+const howTo=R=>({
+basics:`<p class="hgoal">You and your partner try to win at least 3 of the 5 rounds.</p>
+${hfacts([['Players','4, in two teams. Your partner sits across from you'],['Cards',`5 each, from a small deck: only the 9, 10, jack, queen, king and ace${R.joker?', plus a joker':''}`],['To win',`First team to ${R.target} points. League games go to 10`]])}
+<h2>One round is called a trick</h2><p>Each player puts down one card. The best card wins the trick. There are 5 tricks in a hand.</p>
+<h2>Trump is the boss suit</h2><p>In each hand, one suit is picked to be <b>trump</b>. Any trump card beats every card in the other suits.</p>
+${htrick([[51,'West'],[50,'Partner'],[33,'East'],[47,'You']],2,'Here hearts are trump. Spades were played first, but East had none and played a heart. Even the 9 of trump beats the ace of spades.')}
+<h2>The jacks are special</h2><p>If clubs are trump, these are the best cards, in order:</p>
+${R.joker?hrow([JOKER],'The joker','Best of all. Your house rules have it on.'):''}${hrow([9],'1. HighBower','The jack of trump. Some people call it the right bower.')}${hrow([48],'2. LowBower','The other jack of the same color. It counts as a club now, not a spade. Also called the left bower.')}${hrow([12,11,10],'3. Then the rest','Ace, king, queen, 10, 9 of trump.')}
+<h2>Step by step</h2>${hsteps([
+['Look at the card turned up.',`Going around the table, each player passes or says yes to that suit. If anyone says yes, it becomes trump. The dealer picks up the card and throws one away.`],
+['If everyone passes, go around again.',`Now you can name any other suit${R.hl?', or call High or Low':''}. ${R.stick?'If it gets back to the dealer, the dealer has to choose.':'If everyone passes twice, the cards are dealt again.'}`],
+['Someone starts.','The player to the dealer’s left plays the first card.'],
+['Match the suit.','Play the same suit as the first card if you have it. If you don’t, play anything, including trump.'],
+['Win the trick.','The highest trump wins. If nobody played trump, the highest card of the first suit wins. The winner starts the next trick.']])}
+<h2>Keeping score</h2><p>The team that picked trump is trying to win 3 tricks.</p>${hpts([['They win 3 or 4','1 point'],['They win all 5','2 points'],['They win fewer than 3. That’s called a euchre','2 for the other team']])}
+<p>Stuck? Tap <b>Hint</b> during the game.</p>`,
+tips:`<p>Once the basics feel easy, try these.</p>${htips([
+['When to pick trump','Look for three trump cards, with a bower or the ace among them. An ace in another suit helps too.'],
+['Think about who deals','The dealer picks up the turned-up card. That helps if it’s your partner and hurts if it’s the other team.'],
+['Trust your partner for one trick','You usually need to win only two yourself.'],
+['If you picked trump, start with trump','It pulls trump out of the other team’s hands and protects your aces.'],
+['Don’t beat your partner','If your partner is already winning the trick, play your lowest card.'],
+['Play your other aces early','They win more often before players run out of that suit.'],
+['Go alone with a monster hand','Tap Go alone when you pick trump. Your partner sits out. Win all 5 tricks for 4 points. Both bowers and the ace of trump are a good sign.']])}`,
+rules:[
+['Play to',R.target+' points','The score that wins a quick game. League games always go to 10.'],
+['Stick the dealer',onoff(R.stick),'When on, if everyone passes twice, the dealer has to pick trump. When off, the cards are dealt again.'],
+['Defend alone',onoff(R.defend),'When on, you can take on a player who is going alone all by yourself. Beat them for 4 points.'],
+['Farmer’s hand',onoff(R.farmer),'When on, a player with three 9s and 10s can swap them for the three hidden cards.'],
+['Partner goes alone',onoff(R.canada),'When on, saying yes to the turned-up card while your partner deals means you play alone.'],
+['High / Low',onoff(R.hl),'When on, you can call High or Low instead of a suit, so there is no trump and there are no bowers. High: aces are best. Low: 9s are best and aces are worst.'],
+['Joker',onoff(R.joker),'When on, a joker joins the deck and beats everything, even the HighBower.']]});
+//HOWTOEND
 document.addEventListener('click',e=>{if(e.target.closest('[data-go=back]'))show(ret);if(e.target.closest('[data-go=title]'))show('title');
   if(e.target.closest('#bMenu')){view='';dealing=false;return show('title')} // the game waits under Continue
   if(e.target.closest('#bPause')){view=view=='pause'||view=='reset'?'':'pause';go()}});
@@ -577,7 +629,7 @@ setInterval(others,45);
 function record(gaveUp){const G=A.G,L=A.L;if(!G||G.quick||G.counted||!L)return;G.counted=true;L.mine=gaveUp?{s:G.ids,w:false,d:Math.max(5,G.scores[1]-G.scores[0])}:resultOf(G);save()}
 function drawSettings(){const L=A.L,sw=(k,n,d)=>`<div class="rule"><div><b>${n}</b><span>${d}</span></div><button class="sw" role="switch" aria-label="${n}" aria-checked="${A[k]}" data-s="${k}"><i></i></button></div>`;
   $('sbody').innerHTML=`<div class="asme">${face(0)}<button class="big" id="bMe2">Change character</button></div><h2>Your name</h2><input class="fld" id="nm" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Your name" value="${esc(A.name)}">${sw('sound','Sound','Cards, tricks and wins')}${sw('motion','Card movement','Dealing, sliding and confetti')}${sw('talk','Table talk','Players say a line when they call trump')}
-  ${L?`<h2 style="margin:22px 0 12px">Standings</h2><div class="stack2"><button class="big" data-r="season">Reset season</button><button class="big" data-r="all">Erase all records</button></div>`:''}<div id="warn" role="alert">${warn?`<p>${warn=='season'?'This season starts over at game 1 with everyone at 0 wins. All-time records stay.':'This erases every win, loss and title, and starts at season 1.'}</p><div class="two"><button class="big go" data-r="yes">${warn=='season'?'Reset season':'Erase it all'}</button><button class="big" data-r="no">Cancel</button></div>`:''}</div><div style="height:22px"></div><button class="big" id="bFb">Send feedback</button><p class="note">Test version 0.6 (Dec 26)</p><button class="big go" data-go="title">Done</button>`}
+  ${L?`<h2 style="margin:22px 0 12px">Standings</h2><div class="stack2"><button class="big" data-r="season">Reset season</button><button class="big" data-r="all">Erase all records</button></div>`:''}<div id="warn" role="alert">${warn?`<p>${warn=='season'?'This season starts over at game 1 with everyone at 0 wins. All-time records stay.':'This erases every win, loss and title, and starts at season 1.'}</p><div class="two"><button class="big go" data-r="yes">${warn=='season'?'Reset season':'Erase it all'}</button><button class="big" data-r="no">Cancel</button></div>`:''}</div><div style="height:22px"></div><button class="big" id="bFb">Send feedback</button><p class="note">Test version 0.7 (Dec 26)</p><button class="big go" data-go="title">Done</button>`}
 $('sbody').oninput=e=>{if(e.target.id=='nm'&&e.target.value.trim()){A.name=e.target.value.trim();save()}};
 $('sbody').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='bMe2')return pickMe(()=>show('settings'),'Done');const k=b.dataset.s,v=b.dataset.r;
   if(k){A[k]=!A[k];Sound.play('tap');save();drawSettings();$('sbody').querySelector(`[data-s=${k}]`).focus()}
@@ -751,7 +803,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>pack());hot?.ready?hot.ready(bo
 .over textarea{width:100%;height:130px;border:2px solid var(--i);border-radius:14px;padding:12px;font:500 17px Outfit,sans-serif;color:var(--i);background:#fff;resize:none;-webkit-user-select:text;user-select:text}
 </style>
 <script>{
-const VER='0.6 (Dec 26)';
+const VER='0.7 (Dec 26)';
 const sheet=(html,label)=>{const o=document.createElement('div');o.className='over';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',label);o.innerHTML='<div>'+html+'</div>';document.body.append(o);return o};
 const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad/.test(navigator.userAgent);
 let seen=false;try{seen=localStorage.getItem('euchre1hint')}catch(e){}
